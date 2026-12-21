@@ -1,0 +1,71 @@
+OS: Windows-11-10.0.26300-SP0
+CPU: 12th Gen Intel(R) Core(TM) i7-1255U; cores: 10; threads: 12; RAM GB: 15.6; GPU: Intel(R) Iris(R) Xe Graphics
+Compiler: g++ (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0
+Build: g++ -O2 -std=c++17 serial.cpp -o serial
+
+== SELF TESTS ==
+[PASS] uniform decay matches exact recurrence
+[PASS] uniform decay + source matches exact recurrence
+[PASS] diffusion conserves mass
+[PASS] diffusion is 4-way symmetric
+[PASS] upwind advection moves pulse downwind
+[PASS] time-step counts match CCP table (1200, 5232, 15360, 38400)
+ALL TESTS PASSED (0 failures)
+
+== TIER dev64 (64x64) ==
+grid=64x64 dx=1875.0 m dt=257.143 s steps=672 updates=2.753e+06
+final min=34.960804 max=58.427587 ug/m3
+run 1: input=0.9275 stencil=0.0144 reduce=0.0121 output=0.0118 total=0.9677
+run 2: input=0.8305 stencil=0.0155 reduce=0.0129 output=0.0152 total=0.8758
+run 3: input=0.8980 stencil=0.0147 reduce=0.0125 output=0.0134 total=0.9403
+run 4: input=0.9241 stencil=0.0149 reduce=0.0127 output=0.0100 total=0.9635
+run 5: input=0.9131 stencil=0.0151 reduce=0.0128 output=0.0131 total=0.9560
+MIN : input=0.8305 stencil=0.0155 reduce=0.0129 output=0.0152 total=0.8758
+AVG : input=0.8986 stencil=0.0149 reduce=0.0126 output=0.0127 total=0.9407
+share of total: input=94.8% stencil=1.8% reduce=1.5% output=1.7%
+Amdahl, only stencil parallel:  f=0.9823  S(2)=1.01  S(4)=1.01  S(8)=1.02  S(16)=1.02  max=1.0
+Amdahl, stencil+reduce parallel: f=0.9676  S(2)=1.02  S(4)=1.02  S(8)=1.03  S(16)=1.03  max=1.0
+cost per cell update = 5.628 ns  (3.20 GFLOP/s at about 18 flops per update, 8.5 GB/s at about 48 bytes per update)
+
+== INDEPENDENT CROSS-CHECK (Python) ==
+grid 64x64: max |C++ - Python| = 7.105e-15 ug/m3
+PASS
+
+== TIER S (120x120) ==
+grid=120x120 dx=1000.0 m dt=144.000 s steps=1200 updates=1.728e+07
+final min=34.878512 max=47.494484 ug/m3
+run 1: input=3.5266 stencil=0.1074 reduce=0.0248 output=0.0466 total=3.7077
+run 2: input=3.2321 stencil=0.0954 reduce=0.0222 output=0.0422 total=3.3941
+run 3: input=3.2868 stencil=0.0933 reduce=0.0203 output=0.0413 total=3.4440
+run 4: input=3.2591 stencil=0.0949 reduce=0.0213 output=0.0497 total=3.4272
+run 5: input=3.2096 stencil=0.0972 reduce=0.0217 output=0.0494 total=3.3800
+MIN : input=3.2096 stencil=0.0972 reduce=0.0217 output=0.0494 total=3.3800
+AVG : input=3.3028 stencil=0.0976 reduce=0.0221 output=0.0459 total=3.4706
+share of total: input=95.0% stencil=2.9% reduce=0.6% output=1.5%
+Amdahl, only stencil parallel:  f=0.9713  S(2)=1.01  S(4)=1.02  S(8)=1.03  S(16)=1.03  max=1.0
+Amdahl, stencil+reduce parallel: f=0.9648  S(2)=1.02  S(4)=1.03  S(8)=1.03  S(16)=1.03  max=1.0
+cost per cell update = 5.623 ns  (3.20 GFLOP/s at about 18 flops per update, 8.5 GB/s at about 48 bytes per update)
+
+== TIER M (480x480) ==
+grid=480x480 dx=250.0 m dt=33.028 s steps=5232 updates=1.205e+09
+final min=34.877946 max=44.366430 ug/m3
+run 1: input=35.6802 stencil=6.4792 reduce=0.1822 output=0.7670 total=43.1186
+run 2: input=23.4598 stencil=2.2806 reduce=0.0754 output=0.2459 total=26.0659
+run 3: input=18.3156 stencil=2.2316 reduce=0.0746 output=0.2294 total=20.8554
+MIN : input=18.3156 stencil=2.2316 reduce=0.0746 output=0.2294 total=20.8554
+AVG : input=25.8185 stencil=3.6638 reduce=0.1108 output=0.4141 total=30.0133
+share of total: input=87.8% stencil=10.7% reduce=0.4% output=1.1%
+Amdahl, only stencil parallel:  f=0.8930  S(2)=1.06  S(4)=1.09  S(8)=1.10  S(16)=1.11  max=1.1
+Amdahl, stencil+reduce parallel: f=0.8894  S(2)=1.06  S(4)=1.09  S(8)=1.11  S(16)=1.12  max=1.1
+cost per cell update = 1.851 ns  (9.72 GFLOP/s at about 18 flops per update, 25.9 GB/s at about 48 bytes per update)
+
+== MODEL: calibrate on tier S, predict tier M ==
+stencil: predicted 6.778 s, measured 2.232 s, error +203.7%
+input: predicted 51.354 s, measured 18.316 s, error +180.4%
+
+== PROJECTED serial stencil time from tier M cost per update ==
+M: 1 member 2 s, 16 members 0.6 min, 32 members 1.2 min
+L: 1 member 41 s, 16 members 10.9 min, 32 members 21.7 min
+XL: 1 member 407 s, 16 members 108.6 min, 32 members 217.2 min
+
+DONE. results.txt written.
